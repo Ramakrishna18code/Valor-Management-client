@@ -1,0 +1,6 @@
+ID,Project Number,Client Name,Lift Model,Location,Status,Contract Value,Progress %
+1,INST-001,Mumbai Industrial Solutions,HydraPro 2000,Mumbai Industrial Complex,COMPLETED,500000,100
+2,INST-002,Bangalore Tech Park,MegaLift 1500,Bangalore Tech Park,ONGOING,450000,75
+3,INST-003,Delhi Manufacturing Corp,CargoMax 3000,Delhi Manufacturing,PLANNED,600000,0
+4,INST-004,Chennai Logistics Hub,ComfortLift 1000,Chennai Logistics,COMPLETED,350000,100
+5,INST-005,Pune Engineering Works,PowerLift 2500,Pune Engineering,PLANNED,550000,10

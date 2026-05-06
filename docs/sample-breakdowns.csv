@@ -1,0 +1,6 @@
+ID,Ticket Number,Client Name,Description,Priority,Status,Reported Date,Resolution Date
+1,BRK-001,Mumbai Industrial Solutions,Lift not moving up,HIGH,COMPLETED,2026-04-20 09:30,2026-04-20 14:30
+2,BRK-002,Bangalore Tech Park,Unusual noise from motor,MEDIUM,IN_PROGRESS,2026-04-22 14:00,
+3,BRK-003,Delhi Manufacturing Corp,Door sensor malfunction,MEDIUM,PENDING,2026-04-23 11:15,
+4,BRK-004,Chennai Logistics Hub,Emergency stop activated,CRITICAL,COMPLETED,2026-04-19 16:45,2026-04-19 18:15
+5,BRK-005,Pune Engineering Works,Cable tension warning,HIGH,ASSIGNED,2026-04-24 10:00,

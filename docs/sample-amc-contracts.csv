@@ -1,0 +1,6 @@
+ID,Contract Number,Client Name,Lift Model,Monthly Charge,Start Date,End Date,Coverage Type,Status
+1,AMC-001,Mumbai Industrial Solutions,HydraPro 2000,15000,2026-04-01,2027-04-01,PREMIUM,ACTIVE
+2,AMC-002,Bangalore Tech Park,MegaLift 1500,12000,2026-05-01,2027-05-01,STANDARD,ACTIVE
+3,AMC-003,Delhi Manufacturing Corp,CargoMax 3000,18000,2026-06-01,2027-06-01,PREMIUM,RENEWAL_DUE
+4,AMC-004,Chennai Logistics Hub,ComfortLift 1000,10000,2026-04-01,2027-04-01,BASIC,ACTIVE
+5,AMC-005,Pune Engineering Works,PowerLift 2500,16000,2026-07-01,2027-07-01,STANDARD,ACTIVE

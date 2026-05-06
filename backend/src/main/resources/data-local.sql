@@ -1,0 +1,2 @@
+insert into users (id, created_at, email, first_name, is_active, last_name, password, phone, role, updated_at)
+values (1, current_timestamp, 'admin@valorlift.com', 'Admin', true, 'User', 'password', '9999999999', 'ADMIN', current_timestamp);
