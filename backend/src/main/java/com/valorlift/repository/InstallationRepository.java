@@ -16,6 +16,8 @@ public interface InstallationRepository extends JpaRepository<Installation, Long
     Optional<Installation> findByProjectNumber(String projectNumber);
     
     List<Installation> findByClientId(Long clientId);
+
+    Page<Installation> findByAssignedTechnicianUserEmail(String email, Pageable pageable);
     
     List<Installation> findByStatus(Installation.InstallationStatus status);
     

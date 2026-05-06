@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux';
 import { loginSuccess, loginFailure } from '../store/authSlice';
 import { authAPI } from '../api';
 import { useToast } from '../hooks/useToast';
-import { Loader } from 'lucide-react';
+import { Loader, ArrowRight, Wrench, HardHat, ShieldCheck } from 'lucide-react';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('admin@valorlift.com');
@@ -30,6 +30,11 @@ const LoginPage = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const quickLogin = (targetEmail) => {
+    setEmail(targetEmail);
+    setPassword('password');
   };
 
   return (
@@ -80,11 +85,33 @@ const LoginPage = () => {
 
           <div className="mt-6 p-4 bg-gray-50 rounded-lg">
             <p className="text-sm text-gray-600 font-medium mb-2">Demo Credentials:</p>
-            <ul className="text-xs text-gray-700 space-y-1">
-              <li><strong>Admin:</strong> admin@valorlift.com</li>
-              <li><strong>Technician:</strong> raj.patel@valorlift.com</li>
-              <li><strong>Password:</strong> password</li>
-            </ul>
+            <div className="space-y-2 text-xs text-gray-700">
+              <button
+                type="button"
+                onClick={() => quickLogin('amc.manager@valorlift.com')}
+                className="w-full flex items-center justify-between rounded-md border border-blue-100 bg-white px-3 py-2 hover:bg-blue-50"
+              >
+                <span className="flex items-center gap-2"><Wrench size={14} /> AMC Manager</span>
+                <ArrowRight size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => quickLogin('installation.manager@valorlift.com')}
+                className="w-full flex items-center justify-between rounded-md border border-orange-100 bg-white px-3 py-2 hover:bg-orange-50"
+              >
+                <span className="flex items-center gap-2"><HardHat size={14} /> Installation Manager</span>
+                <ArrowRight size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => quickLogin('admin@valorlift.com')}
+                className="w-full flex items-center justify-between rounded-md border border-slate-100 bg-white px-3 py-2 hover:bg-slate-50"
+              >
+                <span className="flex items-center gap-2"><ShieldCheck size={14} /> Admin</span>
+                <ArrowRight size={14} />
+              </button>
+              <p className="pt-1"><strong>Password:</strong> password</p>
+            </div>
           </div>
         </div>
       </div>

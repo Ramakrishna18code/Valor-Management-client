@@ -18,6 +18,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+
 @RestController
 @RequestMapping("/installations")
 @Tag(name = "Installations", description = "Installation project management endpoints")
@@ -28,7 +30,7 @@ public class InstallationController {
     private InstallationService installationService;
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('INSTALLATION_MANAGER')")
     @Operation(summary = "Create installation", description = "Create a new installation project")
     public ResponseEntity<ApiResponse<InstallationResponse>> createInstallation(
             @Valid @RequestBody InstallationRequest request) {
@@ -47,9 +49,10 @@ public class InstallationController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TECHNICIAN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('INSTALLATION_MANAGER') or hasRole('SITE_ENGINEER') or hasRole('TECHNICIAN')")
     @Operation(summary = "Get installations", description = "Retrieve installations with pagination")
     public ResponseEntity<ApiResponse<Page<InstallationResponse>>> getAllInstallations(
+            Principal principal,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         Pageable pageable = PageRequest.of(page, size);
@@ -59,7 +62,7 @@ public class InstallationController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TECHNICIAN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('INSTALLATION_MANAGER') or hasRole('SITE_ENGINEER') or hasRole('TECHNICIAN')")
     @Operation(summary = "Get installation by ID", description = "Retrieve installation details")
     public ResponseEntity<ApiResponse<InstallationResponse>> getInstallationById(@PathVariable Long id) {
         Installation installation = installationService.getInstallationById(id);
@@ -67,7 +70,7 @@ public class InstallationController {
     }
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('INSTALLATION_MANAGER') or hasRole('SITE_ENGINEER')")
     @Operation(summary = "Update installation status", description = "Update the status of an installation")
     public ResponseEntity<ApiResponse<InstallationResponse>> updateInstallationStatus(
             @PathVariable Long id,
@@ -77,7 +80,7 @@ public class InstallationController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('INSTALLATION_MANAGER')")
     @Operation(summary = "Delete installation", description = "Delete an installation record")
     public ResponseEntity<ApiResponse<Void>> deleteInstallation(@PathVariable Long id) {
         installationService.deleteInstallation(id);
@@ -85,7 +88,7 @@ public class InstallationController {
     }
 
     @GetMapping("/status/{status}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TECHNICIAN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('INSTALLATION_MANAGER') or hasRole('SITE_ENGINEER') or hasRole('TECHNICIAN')")
     @Operation(summary = "Get installations by status", description = "Filter installations by status")
     public ResponseEntity<ApiResponse<Page<InstallationResponse>>> getByStatus(
             @PathVariable String status,

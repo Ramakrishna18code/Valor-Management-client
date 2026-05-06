@@ -5,11 +5,16 @@ import { useToast } from '../hooks/useToast';
 import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import { formatDate, getStatusColor, getPriorityColor } from '../utils/formatting';
+import { useAuth } from '../hooks/useAuth';
+import { AlertTriangle, Hammer, ShieldAlert, ClipboardList } from 'lucide-react';
 
 const priorityOptions = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 const statusOptions = ['PENDING', 'ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
 
 const BreakdownsPage = () => {
+  const { user } = useAuth();
+  const canManage = user?.role === 'ADMIN' || user?.role === 'AMC_MANAGER';
+  const canWork = canManage || user?.role === 'TECHNICIAN';
   const [breakdowns, setBreakdowns] = useState([]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -150,36 +155,56 @@ const BreakdownsPage = () => {
       </span>
     ) },
     { key: 'reportedDate', label: 'Reported', render: (value) => formatDate(value) },
-    {
+  ];
+
+  if (canWork) {
+    columns.push({
       key: 'actions',
       label: 'Actions',
       render: (_, row) => (
         <div className="flex gap-2">
-          <button onClick={() => openStatusModal(row)} className="p-2 hover:bg-blue-100 text-blue-600 rounded">
+          <button onClick={() => openStatusModal(row)} className="p-2 rounded text-blue-600 hover:bg-blue-100">
             <Edit size={16} />
           </button>
-          <button onClick={() => handleDelete(row.id)} className="p-2 hover:bg-red-100 text-red-600 rounded">
-            <Trash2 size={16} />
-          </button>
+          {canManage && (
+            <button onClick={() => handleDelete(row.id)} className="p-2 rounded text-red-600 hover:bg-red-100">
+              <Trash2 size={16} />
+            </button>
+          )}
         </div>
       ),
-    },
-  ];
+    });
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Breakdowns</h1>
-        <button
-          onClick={() => {
-            resetForm();
-            setShowModal(true);
-          }}
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700"
-        >
-          <Plus size={20} />
-          New Ticket
-        </button>
+      <div className="rounded-3xl bg-gradient-to-br from-slate-900 to-blue-700 p-8 text-white shadow-xl">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-sm uppercase tracking-[0.3em] text-white/70">Service Response Center</p>
+            <h1 className="mt-2 text-3xl font-bold">Breakdown Control Tower</h1>
+            <p className="mt-2 max-w-2xl text-white/85">Track complaints, assign technicians, and close service tickets with AMC-aware visibility.</p>
+          </div>
+          {canManage && (
+            <button
+              onClick={() => {
+                resetForm();
+                setShowModal(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-3 font-medium text-white hover:bg-white/25"
+            >
+              <Plus size={18} />
+              New Ticket
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="rounded-2xl bg-white p-5 shadow-md"><p className="text-sm text-gray-500">Open Complaints</p><p className="mt-2 text-2xl font-bold">Service Queue</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-md"><p className="text-sm text-gray-500">AMC Coverage</p><p className="mt-2 text-2xl font-bold">Covered vs Paid</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-md"><p className="text-sm text-gray-500">Tech Dispatch</p><p className="mt-2 text-2xl font-bold">Assignment Ready</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-md"><p className="text-sm text-gray-500">Emergency</p><p className="mt-2 text-2xl font-bold">Critical Alerts</p></div>
       </div>
 
       <div className="relative">
@@ -200,6 +225,7 @@ const BreakdownsPage = () => {
         onPageChange={setCurrentPage}
       />
 
+      {canManage && (
       <Modal
         isOpen={showModal}
         title="New Breakdown Ticket"
@@ -255,7 +281,9 @@ const BreakdownsPage = () => {
           </select>
         </div>
       </Modal>
+      )}
 
+      {canWork && (
       <Modal
         isOpen={showStatusModal}
         title="Update Breakdowns"
@@ -292,6 +320,7 @@ const BreakdownsPage = () => {
           />
         </div>
       </Modal>
+      )}
     </div>
   );
 };

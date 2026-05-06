@@ -35,7 +35,7 @@ public class ClientController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') or hasRole('CLIENT')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER') or hasRole('CLIENT')")
     @Operation(summary = "Get all clients", description = "Retrieve all clients with pagination")
     public ResponseEntity<ApiResponse<Page<ClientResponse>>> getAllClients(
             @RequestParam(defaultValue = "0") int page,
@@ -58,7 +58,7 @@ public class ClientController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('CLIENT')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER') or hasRole('CLIENT')")
     @Operation(summary = "Get client by ID", description = "Retrieve client details by ID")
     public ResponseEntity<ApiResponse<ClientResponse>> getClientById(@PathVariable Long id) {
         ClientResponse response = clientService.getClientById(id);
@@ -84,7 +84,7 @@ public class ClientController {
     }
 
     @GetMapping("/status/{status}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER')")
     @Operation(summary = "Get clients by status", description = "Retrieve clients filtered by status")
     public ResponseEntity<ApiResponse<Page<ClientResponse>>> getClientsByStatus(
             @PathVariable String status,

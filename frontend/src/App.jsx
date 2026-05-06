@@ -14,6 +14,7 @@ import BreakdownsPage from './pages/BreakdownsPage';
 import InstallationsPage from './pages/InstallationsPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
+import FeaturePage from './pages/FeaturePage';
 import { useAuth } from './hooks/useAuth';
 import { useState } from 'react';
 
@@ -57,7 +58,7 @@ function AppContent() {
         <Route
           path="/clients"
           element={
-            <ProtectedRoute requiredRole="ADMIN">
+            <ProtectedRoute requiredRole={['ADMIN', 'AMC_MANAGER']}>
               <AppLayout>
                 <ClientsPage />
               </AppLayout>
@@ -67,7 +68,7 @@ function AppContent() {
         <Route
           path="/amc"
           element={
-            <ProtectedRoute requiredRole="ADMIN">
+            <ProtectedRoute requiredRole={['ADMIN', 'CLIENT']}>
               <AppLayout>
                 <AmcContractsPage />
               </AppLayout>
@@ -77,7 +78,7 @@ function AppContent() {
         <Route
           path="/breakdowns"
           element={
-            <ProtectedRoute requiredRole={["ADMIN", "TECHNICIAN"]}>
+            <ProtectedRoute requiredRole={['ADMIN', 'AMC_MANAGER', 'TECHNICIAN']}>
               <AppLayout>
                 <BreakdownsPage />
               </AppLayout>
@@ -87,7 +88,7 @@ function AppContent() {
         <Route
           path="/installations"
           element={
-            <ProtectedRoute requiredRole="ADMIN">
+            <ProtectedRoute requiredRole={['ADMIN', 'INSTALLATION_MANAGER', 'SITE_ENGINEER', 'TECHNICIAN']}>
               <AppLayout>
                 <InstallationsPage />
               </AppLayout>
@@ -97,7 +98,7 @@ function AppContent() {
         <Route
           path="/reports"
           element={
-            <ProtectedRoute requiredRole="ADMIN">
+            <ProtectedRoute requiredRole={['ADMIN', 'AMC_MANAGER', 'INSTALLATION_MANAGER', 'ACCOUNTANT']}>
               <AppLayout>
                 <ReportsPage />
               </AppLayout>
@@ -110,6 +111,16 @@ function AppContent() {
             <ProtectedRoute>
               <AppLayout>
                 <SettingsPage />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/feature/:featureKey"
+          element={
+            <ProtectedRoute>
+              <AppLayout>
+                <FeaturePage />
               </AppLayout>
             </ProtectedRoute>
           }

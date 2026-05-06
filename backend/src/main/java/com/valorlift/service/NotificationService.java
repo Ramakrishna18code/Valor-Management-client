@@ -26,10 +26,25 @@ public class NotificationService {
 
     public void sendAmcExpiryAlert(AmcContract contract) {
         List<User> adminUsers = userRepository.findByRole(User.UserRole.ADMIN);
+        List<User> amcManagers = userRepository.findByRole(User.UserRole.AMC_MANAGER);
 
         for (User admin : adminUsers) {
             Notification notification = Notification.builder()
                     .user(admin)
+                    .title("AMC Expiry Alert")
+                    .message("AMC contract " + contract.getContractNumber() + " for " + contract.getClient().getCompanyName() + " is expiring on " + contract.getAmcEndDate())
+                    .notificationType(Notification.NotificationType.AMC_EXPIRY)
+                    .relatedEntityType("AMC_CONTRACT")
+                    .relatedEntityId(contract.getId())
+                    .isRead(false)
+                    .build();
+
+            notificationRepository.save(notification);
+        }
+
+        for (User amcManager : amcManagers) {
+            Notification notification = Notification.builder()
+                    .user(amcManager)
                     .title("AMC Expiry Alert")
                     .message("AMC contract " + contract.getContractNumber() + " for " + contract.getClient().getCompanyName() + " is expiring on " + contract.getAmcEndDate())
                     .notificationType(Notification.NotificationType.AMC_EXPIRY)
@@ -61,10 +76,25 @@ public class NotificationService {
 
     public void sendInstallationUpdate(String projectName, String message, Long installationId) {
         List<User> adminUsers = userRepository.findByRole(User.UserRole.ADMIN);
+        List<User> installationManagers = userRepository.findByRole(User.UserRole.INSTALLATION_MANAGER);
 
         for (User admin : adminUsers) {
             Notification notification = Notification.builder()
                     .user(admin)
+                    .title("Installation Update")
+                    .message("Project " + projectName + ": " + message)
+                    .notificationType(Notification.NotificationType.INSTALLATION_UPDATE)
+                    .relatedEntityType("INSTALLATION")
+                    .relatedEntityId(installationId)
+                    .isRead(false)
+                    .build();
+
+            notificationRepository.save(notification);
+        }
+
+        for (User installationManager : installationManagers) {
+            Notification notification = Notification.builder()
+                    .user(installationManager)
                     .title("Installation Update")
                     .message("Project " + projectName + ": " + message)
                     .notificationType(Notification.NotificationType.INSTALLATION_UPDATE)

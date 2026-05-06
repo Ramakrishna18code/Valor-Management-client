@@ -5,11 +5,14 @@ import { useToast } from '../hooks/useToast';
 import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import { formatDate, getStatusColor } from '../utils/formatting';
+import { useAuth } from '../hooks/useAuth';
 
 const coverageOptions = ['BASIC', 'STANDARD', 'PREMIUM'];
 const statusOptions = ['ACTIVE', 'EXPIRED', 'RENEWAL_DUE', 'SUSPENDED'];
 
 const AmcContractsPage = () => {
+  const { user, isAdmin, isClient } = useAuth();
+  const canManage = isAdmin || user?.role === 'AMC_MANAGER';
   const [contracts, setContracts] = useState([]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -159,7 +162,10 @@ const AmcContractsPage = () => {
       ),
     },
     { key: 'monthlyCharge', label: 'Monthly Charge' },
-    {
+  ];
+
+  if (canManage) {
+    columns.push({
       key: 'actions',
       label: 'Actions',
       render: (_, row) => (
@@ -172,23 +178,32 @@ const AmcContractsPage = () => {
           </button>
         </div>
       ),
-    },
-  ];
+    });
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">AMC Contracts</h1>
-        <button
-          onClick={() => {
-            resetForm();
-            setShowModal(true);
-          }}
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700"
-        >
-          <Plus size={20} />
-          New Contract
-        </button>
+        <div>
+          <h1 className="text-3xl font-bold">{isClient ? 'My AMC Contracts' : 'AMC Contracts'}</h1>
+          <p className="text-gray-600">
+            {isClient
+              ? 'View your contract status, coverage, and renewal dates.'
+              : 'Manage AMC contracts, coverage, and renewals.'}
+          </p>
+        </div>
+        {canManage && (
+          <button
+            onClick={() => {
+              resetForm();
+              setShowModal(true);
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700"
+          >
+            <Plus size={20} />
+            New Contract
+          </button>
+        )}
       </div>
 
       <div className="relative">
@@ -214,17 +229,18 @@ const AmcContractsPage = () => {
         onPageChange={setCurrentPage}
       />
 
-      <Modal
-        isOpen={showModal}
-        title={editingContract ? 'Edit AMC Contract' : 'New AMC Contract'}
-        onClose={() => {
-          setShowModal(false);
-          resetForm();
-        }}
-        onSubmit={handleSubmit}
-        submitText={editingContract ? 'Update' : 'Create'}
-      >
-        <div className="grid grid-cols-1 gap-4">
+      {canManage && (
+        <Modal
+          isOpen={showModal}
+          title={editingContract ? 'Edit AMC Contract' : 'New AMC Contract'}
+          onClose={() => {
+            setShowModal(false);
+            resetForm();
+          }}
+          onSubmit={handleSubmit}
+          submitText={editingContract ? 'Update' : 'Create'}
+        >
+          <div className="grid grid-cols-1 gap-4">
           <div className="grid grid-cols-2 gap-4">
             <input
               type="text"
@@ -319,15 +335,22 @@ const AmcContractsPage = () => {
             />
           </div>
 
-          <textarea
-            placeholder="Notes"
-            value={formData.notes}
-            onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            rows={4}
-          />
+            <textarea
+              placeholder="Notes"
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              rows={4}
+            />
+          </div>
+        </Modal>
+      )}
+
+      {!canManage && (
+        <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
+          Client view is read-only and shows only contracts linked to your account.
         </div>
-      </Modal>
+      )}
     </div>
   );
 };

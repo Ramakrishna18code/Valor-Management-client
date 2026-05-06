@@ -57,6 +57,6 @@ public class User {
     }
 
     public enum UserRole {
-        ADMIN, TECHNICIAN, CLIENT
+        ADMIN, AMC_MANAGER, INSTALLATION_MANAGER, SITE_ENGINEER, ACCOUNTANT, TECHNICIAN, CLIENT
     }
 }

@@ -5,8 +5,12 @@ import { useToast } from '../hooks/useToast';
 import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import { formatDate } from '../utils/formatting';
+import { useAuth } from '../hooks/useAuth';
+import { Users, ClipboardList, BellRing, CreditCard } from 'lucide-react';
 
 const ClientsPage = () => {
+  const { user } = useAuth();
+  const canManage = user?.role === 'ADMIN' || user?.role === 'AMC_MANAGER';
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -130,42 +134,60 @@ const ClientsPage = () => {
         </span>
       ),
     },
-    {
+  ];
+
+  if (canManage) {
+    columns.push({
       key: 'actions',
       label: 'Actions',
       render: (_, row) => (
         <div className="flex gap-2">
           <button
             onClick={() => handleEdit(row)}
-            className="p-2 hover:bg-blue-100 text-blue-600 rounded"
+            className="p-2 rounded text-blue-600 hover:bg-blue-100"
           >
             <Edit size={16} />
           </button>
           <button
             onClick={() => handleDelete(row.id)}
-            className="p-2 hover:bg-red-100 text-red-600 rounded"
+            className="p-2 rounded text-red-600 hover:bg-red-100"
           >
             <Trash2 size={16} />
           </button>
         </div>
       ),
-    },
-  ];
+    });
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Clients</h1>
-        <button
-          onClick={() => {
-            resetForm();
-            setShowModal(true);
-          }}
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700"
-        >
-          <Plus size={20} />
-          New Client
-        </button>
+      <div className="rounded-3xl bg-gradient-to-br from-blue-600 to-teal-500 p-8 text-white shadow-xl">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-sm uppercase tracking-[0.3em] text-white/70">AMC Workspace</p>
+            <h1 className="mt-2 text-3xl font-bold">Client Portfolio</h1>
+            <p className="mt-2 max-w-2xl text-white/85">Manage AMC customers, contract-linked companies, and service-ready accounts.</p>
+          </div>
+          {canManage && (
+            <button
+              onClick={() => {
+                resetForm();
+                setShowModal(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-3 font-medium text-white hover:bg-white/25"
+            >
+              <Plus size={18} />
+              New Client
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="rounded-2xl bg-white p-5 shadow-md"><p className="text-sm text-gray-500">Client Focus</p><p className="mt-2 text-2xl font-bold">AMC Accounts</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-md"><p className="text-sm text-gray-500">Service Tracking</p><p className="mt-2 text-2xl font-bold">Contracts + Breakdowns</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-md"><p className="text-sm text-gray-500">Renewals</p><p className="mt-2 text-2xl font-bold">Alerts Ready</p></div>
+        <div className="rounded-2xl bg-white p-5 shadow-md"><p className="text-sm text-gray-500">Payments</p><p className="mt-2 text-2xl font-bold">Collections View</p></div>
       </div>
 
       {/* Search */}
@@ -193,18 +215,18 @@ const ClientsPage = () => {
         onPageChange={setCurrentPage}
       />
 
-      {/* Modal */}
-      <Modal
-        isOpen={showModal}
-        title={editingClient ? 'Edit Client' : 'New Client'}
-        onClose={() => {
-          setShowModal(false);
-          resetForm();
-        }}
-        onSubmit={handleSubmit}
-        submitText={editingClient ? 'Update' : 'Create'}
-      >
-        <div className="grid grid-cols-2 gap-4">
+      {canManage && (
+        <Modal
+          isOpen={showModal}
+          title={editingClient ? 'Edit Client' : 'New Client'}
+          onClose={() => {
+            setShowModal(false);
+            resetForm();
+          }}
+          onSubmit={handleSubmit}
+          submitText={editingClient ? 'Update' : 'Create'}
+        >
+          <div className="grid grid-cols-2 gap-4">
           <input
             type="text"
             placeholder="Company Name"
@@ -269,7 +291,8 @@ const ClientsPage = () => {
             className="col-span-2 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
-      </Modal>
+        </Modal>
+      )}
     </div>
   );
 };

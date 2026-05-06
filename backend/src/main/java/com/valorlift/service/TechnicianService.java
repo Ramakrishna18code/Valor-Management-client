@@ -28,8 +28,8 @@ public class TechnicianService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        if (user.getRole() != User.UserRole.TECHNICIAN) {
-            throw new IllegalArgumentException("User must have TECHNICIAN role");
+        if (user.getRole() != User.UserRole.TECHNICIAN && user.getRole() != User.UserRole.SITE_ENGINEER) {
+            throw new IllegalArgumentException("User must have TECHNICIAN or SITE_ENGINEER role");
         }
 
         Technician technician = Technician.builder()

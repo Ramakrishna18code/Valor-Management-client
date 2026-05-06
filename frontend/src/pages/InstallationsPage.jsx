@@ -5,10 +5,14 @@ import { useToast } from '../hooks/useToast';
 import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import { formatDate, getStatusColor } from '../utils/formatting';
+import { useAuth } from '../hooks/useAuth';
 
 const statusOptions = ['PLANNED', 'ONGOING', 'COMPLETED', 'ON_HOLD', 'CANCELLED'];
 
 const InstallationsPage = () => {
+  const { user, isAdmin, isTechnician } = useAuth();
+  const canManage = isAdmin || user?.role === 'INSTALLATION_MANAGER';
+  const canUpdateStatus = canManage || user?.role === 'SITE_ENGINEER';
   const [installations, setInstallations] = useState([]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -157,7 +161,10 @@ const InstallationsPage = () => {
         </span>
       ),
     },
-    {
+  ];
+
+  if (canManage) {
+    columns.push({
       key: 'actions',
       label: 'Actions',
       render: (_, row) => (
@@ -170,23 +177,32 @@ const InstallationsPage = () => {
           </button>
         </div>
       ),
-    },
-  ];
+    });
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Installations</h1>
-        <button
-          onClick={() => {
-            resetForm();
-            setShowModal(true);
-          }}
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700"
-        >
-          <Plus size={20} />
-          New Installation
-        </button>
+        <div>
+          <h1 className="text-3xl font-bold">{isTechnician ? 'Assigned Installations' : 'Installations'}</h1>
+          <p className="text-gray-600">
+            {isTechnician
+              ? 'View the installation jobs assigned to your account.'
+              : 'Manage installation projects, progress, and assignments.'}
+          </p>
+        </div>
+        {canManage && (
+          <button
+            onClick={() => {
+              resetForm();
+              setShowModal(true);
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700"
+          >
+            <Plus size={20} />
+            New Installation
+          </button>
+        )}
       </div>
 
       <div className="relative">
@@ -207,16 +223,17 @@ const InstallationsPage = () => {
         onPageChange={setCurrentPage}
       />
 
-      <Modal
-        isOpen={showModal}
-        title="New Installation"
-        onClose={() => {
-          setShowModal(false);
-          resetForm();
-        }}
-        onSubmit={handleSubmit}
-      >
-        <div className="grid grid-cols-1 gap-4">
+      {canManage && (
+        <Modal
+          isOpen={showModal}
+          title="New Installation"
+          onClose={() => {
+            setShowModal(false);
+            resetForm();
+          }}
+          onSubmit={handleSubmit}
+        >
+          <div className="grid grid-cols-1 gap-4">
           <select
             required
             value={formData.clientId}
@@ -284,39 +301,48 @@ const InstallationsPage = () => {
               className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
-          <input
-            type="text"
-            placeholder="Contractor Name"
-            value={formData.contractorName}
-            onChange={(e) => setFormData({ ...formData, contractorName: e.target.value })}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-        </div>
-      </Modal>
+            <input
+              type="text"
+              placeholder="Contractor Name"
+              value={formData.contractorName}
+              onChange={(e) => setFormData({ ...formData, contractorName: e.target.value })}
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+          </div>
+        </Modal>
+      )}
 
-      <Modal
-        isOpen={showStatusModal}
-        title="Update Installation Status"
-        onClose={() => {
-          setShowStatusModal(false);
-          setSelectedInstallation(null);
-          resetStatusForm();
-        }}
-        onSubmit={handleStatusChange}
-        submitText="Update Status"
-      >
-        <div className="grid grid-cols-1 gap-4">
-          <select
-            value={statusData}
-            onChange={(e) => setStatusData(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-          >
-            {statusOptions.map((status) => (
-              <option key={status} value={status}>{status}</option>
-            ))}
-          </select>
+      {canUpdateStatus && (
+        <Modal
+          isOpen={showStatusModal}
+          title="Update Installation Status"
+          onClose={() => {
+            setShowStatusModal(false);
+            setSelectedInstallation(null);
+            resetStatusForm();
+          }}
+          onSubmit={handleStatusChange}
+          submitText="Update Status"
+        >
+          <div className="grid grid-cols-1 gap-4">
+            <select
+              value={statusData}
+              onChange={(e) => setStatusData(e.target.value)}
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            >
+              {statusOptions.map((status) => (
+                <option key={status} value={status}>{status}</option>
+              ))}
+            </select>
+          </div>
+        </Modal>
+      )}
+
+      {!canManage && (
+        <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
+          Technician view is read-only and shows only installations assigned to your account.
         </div>
-      </Modal>
+      )}
     </div>
   );
 };

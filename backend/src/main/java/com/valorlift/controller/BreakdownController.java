@@ -27,7 +27,7 @@ public class BreakdownController {
     private BreakdownService breakdownService;
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN') or hasRole('CLIENT')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER') or hasRole('CLIENT')")
     @Operation(summary = "Create breakdown complaint", description = "Create new breakdown complaint ticket")
     public ResponseEntity<ApiResponse<BreakdownResponse>> createBreakdown(@Valid @RequestBody BreakdownRequest request) {
         BreakdownResponse response = breakdownService.createBreakdown(request);
@@ -35,7 +35,7 @@ public class BreakdownController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TECHNICIAN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER') or hasRole('TECHNICIAN')")
     @Operation(summary = "Get all breakdowns", description = "Retrieve all breakdown complaints with pagination")
     public ResponseEntity<ApiResponse<Page<BreakdownResponse>>> getAllBreakdowns(
             @RequestParam(defaultValue = "0") int page,
@@ -46,7 +46,7 @@ public class BreakdownController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TECHNICIAN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER') or hasRole('TECHNICIAN')")
     @Operation(summary = "Get breakdown by ID", description = "Retrieve breakdown complaint details")
     public ResponseEntity<ApiResponse<BreakdownResponse>> getBreakdownById(@PathVariable Long id) {
         BreakdownResponse response = breakdownService.getBreakdownById(id);
@@ -54,7 +54,7 @@ public class BreakdownController {
     }
 
     @PutMapping("/{id}/assign")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER')")
     @Operation(summary = "Assign technician", description = "Assign technician to breakdown complaint")
     public ResponseEntity<ApiResponse<BreakdownResponse>> assignTechnician(
             @PathVariable Long id,
@@ -64,7 +64,7 @@ public class BreakdownController {
     }
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TECHNICIAN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER') or hasRole('TECHNICIAN')")
     @Operation(summary = "Update breakdown status", description = "Update status: PENDING, ASSIGNED, IN_PROGRESS, COMPLETED, CANCELLED")
     public ResponseEntity<ApiResponse<BreakdownResponse>> updateStatus(
             @PathVariable Long id,
@@ -74,7 +74,7 @@ public class BreakdownController {
     }
 
     @PutMapping("/{id}/resolution")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TECHNICIAN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER') or hasRole('TECHNICIAN')")
     @Operation(summary = "Update resolution notes", description = "Add resolution notes and spare parts used")
     public ResponseEntity<ApiResponse<BreakdownResponse>> updateResolutionNotes(
             @PathVariable Long id,
@@ -85,7 +85,7 @@ public class BreakdownController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER')")
     @Operation(summary = "Delete breakdown", description = "Delete breakdown complaint")
     public ResponseEntity<ApiResponse<Void>> deleteBreakdown(@PathVariable Long id) {
         breakdownService.deleteBreakdown(id);
@@ -93,7 +93,7 @@ public class BreakdownController {
     }
 
     @GetMapping("/status/{status}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TECHNICIAN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER') or hasRole('TECHNICIAN')")
     @Operation(summary = "Get breakdowns by status", description = "Filter breakdowns by status")
     public ResponseEntity<ApiResponse<Page<BreakdownResponse>>> getByStatus(
             @PathVariable String status,
@@ -105,7 +105,7 @@ public class BreakdownController {
     }
 
     @GetMapping("/technician/{technicianId}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('TECHNICIAN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER') or hasRole('TECHNICIAN')")
     @Operation(summary = "Get technician breakdowns", description = "Get breakdowns assigned to specific technician")
     public ResponseEntity<ApiResponse<Page<BreakdownResponse>>> getTechnicianBreakdowns(
             @PathVariable Long technicianId,
@@ -117,7 +117,7 @@ public class BreakdownController {
     }
 
     @GetMapping("/client/{clientId}")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('CLIENT')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('AMC_MANAGER') or hasRole('CLIENT')")
     @Operation(summary = "Get client breakdowns", description = "Get all breakdowns for specific client")
     public ResponseEntity<ApiResponse<Page<BreakdownResponse>>> getClientBreakdowns(
             @PathVariable Long clientId,

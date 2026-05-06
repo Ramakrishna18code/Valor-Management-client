@@ -38,6 +38,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    @SuppressWarnings("deprecation")
     @Bean
     @Profile("local")
     public PasswordEncoder localPasswordEncoder() {
@@ -64,7 +65,7 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.DELETE, "/admin/**").hasRole("ADMIN")
                     .requestMatchers("/admin/**").hasRole("ADMIN")
                         // Technician endpoints
-                    .requestMatchers("/technician/**").hasRole("TECHNICIAN")
+                    .requestMatchers("/technician/**").hasAnyRole("TECHNICIAN", "SITE_ENGINEER")
                         // Client endpoints
                     .requestMatchers("/client/**").hasRole("CLIENT")
                         // Dashboard - accessible to authenticated users

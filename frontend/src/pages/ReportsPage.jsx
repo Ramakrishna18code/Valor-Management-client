@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Download, BarChart3, PieChart } from 'lucide-react';
 import { dashboardAPI } from '../api';
 import { useToast } from '../hooks/useToast';
+import { useAuth } from '../hooks/useAuth';
 import { ResponsiveContainer, PieChart as RechartsPieChart, Pie, Cell } from 'recharts';
 
 const COLORS = ['#6366F1', '#14B8A6', '#F97316', '#F43F5E', '#10B981'];
@@ -9,6 +10,7 @@ const COLORS = ['#6366F1', '#14B8A6', '#F97316', '#F43F5E', '#10B981'];
 const ReportsPage = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
   const { error: showError } = useToast();
 
   useEffect(() => {
@@ -40,6 +42,18 @@ const ReportsPage = () => {
     { title: 'Available Technicians', value: dashboardData.availableTechnicians, description: 'Technicians ready for assignment' },
   ];
 
+  const roleTitle = user?.role === 'INSTALLATION_MANAGER' || user?.role === 'SITE_ENGINEER'
+    ? 'Installation Reports'
+    : user?.role === 'AMC_MANAGER'
+      ? 'AMC Reports'
+      : 'Executive Reports';
+
+  const roleSubtitle = user?.role === 'INSTALLATION_MANAGER' || user?.role === 'SITE_ENGINEER'
+    ? 'Project milestones, billing, and completion visibility.'
+    : user?.role === 'AMC_MANAGER'
+      ? 'Renewals, complaints, service visits, and AMC revenue.'
+      : 'Review operational metrics and export performance overviews.';
+
   const chartData = [
     { name: 'Pending Breakdowns', value: dashboardData.pendingBreakdowns },
     { name: 'Active AMCs', value: dashboardData.activeAmc },
@@ -48,15 +62,18 @@ const ReportsPage = () => {
 
   return (
     <div className="space-y-8">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Reports</h1>
-          <p className="text-sm text-gray-600">Review key operational metrics and export performance overviews.</p>
+      <div className={`rounded-3xl p-8 text-white shadow-xl ${user?.role === 'INSTALLATION_MANAGER' || user?.role === 'SITE_ENGINEER' ? 'bg-gradient-to-br from-slate-900 to-orange-500' : user?.role === 'AMC_MANAGER' ? 'bg-gradient-to-br from-blue-600 to-teal-500' : 'bg-gradient-to-br from-indigo-700 to-cyan-500'}`}>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-sm uppercase tracking-[0.3em] text-white/70">Reporting Center</p>
+            <h1 className="mt-2 text-3xl font-bold">{roleTitle}</h1>
+            <p className="mt-2 max-w-2xl text-white/85">{roleSubtitle}</p>
+          </div>
+          <button className="inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-3 font-medium text-white hover:bg-white/25">
+            <Download size={16} />
+            Export PDF
+          </button>
         </div>
-        <button className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white hover:bg-blue-700">
-          <Download size={16} />
-          Export PDF
-        </button>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

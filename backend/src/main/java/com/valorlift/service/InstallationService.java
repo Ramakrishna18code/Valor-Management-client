@@ -10,6 +10,8 @@ import com.valorlift.repository.TechnicianRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -99,7 +101,13 @@ public class InstallationService {
     }
 
     public Page<Installation> getAllInstallations(Pageable pageable) {
-        return installationRepository.findAll(pageable);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
+            .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+
+        return isAdmin
+            ? installationRepository.findAll(pageable)
+            : installationRepository.findByAssignedTechnicianUserEmail(authentication.getName(), pageable);
     }
 
     public Page<Installation> getInstallationsByStatus(String status, Pageable pageable) {

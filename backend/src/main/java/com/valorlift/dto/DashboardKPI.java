@@ -12,8 +12,11 @@ import lombok.NoArgsConstructor;
 public class DashboardKPI {
     private long totalClients;
     private long activeAmc;
+    private long renewalDueAmc;
     private long pendingBreakdowns;
     private long totalInstallations;
+    private long plannedInstallations;
+    private long ongoingInstallations;
     private long completedInstallations;
     private long availableTechnicians;
     private double moneyGain;

@@ -51,9 +51,69 @@ public class DataSeeder implements CommandLineRunner {
                 .build()));
         System.out.println("[DataSeeder] Saved admin user: " + admin.getEmail());
 
+        Optional<User> existingAmcManager = userRepository.findByEmail("amc.manager@valorlift.com");
+        User amcManager = existingAmcManager.orElseGet(() -> userRepository.save(User.builder()
+                .email("amc.manager@valorlift.com")
+                .password("password")
+                .firstName("AMC")
+                .lastName("Manager")
+                .phone("9999999998")
+                .role(User.UserRole.AMC_MANAGER)
+                .isActive(true)
+                .build()));
+        System.out.println("[DataSeeder] Saved AMC manager user: " + amcManager.getEmail());
+
+        Optional<User> existingInstallationManager = userRepository.findByEmail("installation.manager@valorlift.com");
+        User installationManager = existingInstallationManager.orElseGet(() -> userRepository.save(User.builder()
+                .email("installation.manager@valorlift.com")
+                .password("password")
+                .firstName("Installation")
+                .lastName("Manager")
+                .phone("9999999997")
+                .role(User.UserRole.INSTALLATION_MANAGER)
+                .isActive(true)
+                .build()));
+        System.out.println("[DataSeeder] Saved installation manager user: " + installationManager.getEmail());
+
+        Optional<User> existingSiteEngineer = userRepository.findByEmail("site.engineer@valorlift.com");
+        User siteEngineer = existingSiteEngineer.orElseGet(() -> userRepository.save(User.builder()
+                .email("site.engineer@valorlift.com")
+                .password("password")
+                .firstName("Site")
+                .lastName("Engineer")
+                .phone("9999999996")
+                .role(User.UserRole.SITE_ENGINEER)
+                .isActive(true)
+                .build()));
+        System.out.println("[DataSeeder] Saved site engineer user: " + siteEngineer.getEmail());
+
+        Optional<User> existingAccountant = userRepository.findByEmail("accountant@valorlift.com");
+        User accountant = existingAccountant.orElseGet(() -> userRepository.save(User.builder()
+                .email("accountant@valorlift.com")
+                .password("password")
+                .firstName("Account")
+                .lastName("Manager")
+                .phone("9999999995")
+                .role(User.UserRole.ACCOUNTANT)
+                .isActive(true)
+                .build()));
+        System.out.println("[DataSeeder] Saved accountant user: " + accountant.getEmail());
+
+        Optional<User> existingClientUser = userRepository.findByEmail("client.user@valorlift.com");
+        User clientUser = existingClientUser.orElseGet(() -> userRepository.save(User.builder()
+                .email("client.user@valorlift.com")
+                .password("password")
+                .firstName("Client")
+                .lastName("User")
+                .phone("9880001111")
+                .role(User.UserRole.CLIENT)
+                .isActive(true)
+                .build()));
+        System.out.println("[DataSeeder] Saved client user: " + clientUser.getEmail());
+
         // Sample client
         Client client = Client.builder()
-                .user(null)
+                .user(clientUser)
                 .companyName("Demo Client Co")
                 .contactPerson("Ramesh Rao")
                 .email("ramesh@demo.com")
@@ -113,6 +173,19 @@ public class DataSeeder implements CommandLineRunner {
         technicianRepository.save(tech);
         System.out.println("[DataSeeder] Saved technician record: " + tech.getEmployeeId());
 
+        Technician siteEngineerTechnician = Technician.builder()
+                .user(siteEngineer)
+                .employeeId("SITE-001")
+                .specialization("Site Execution")
+                .experienceYears(4)
+                .availabilityStatus(Technician.AvailabilityStatus.AVAILABLE)
+                .currentWorkload(0)
+                .maxDailyAssignments(5)
+                .isVerified(true)
+                .build();
+        technicianRepository.save(siteEngineerTechnician);
+        System.out.println("[DataSeeder] Saved site engineer technician record: " + siteEngineerTechnician.getEmployeeId());
+
         // Sample Installation
         Installation inst = Installation.builder()
                 .client(client)
@@ -124,7 +197,7 @@ public class DataSeeder implements CommandLineRunner {
                 .actualStartDate(LocalDate.of(2026,1,12))
                 .actualCompletionDate(LocalDate.of(2026,2,25))
                 .status(Installation.InstallationStatus.COMPLETED)
-                .assignedTechnician(tech)
+                .assignedTechnician(siteEngineerTechnician)
                 .contractorName("Demo Contractors")
                 .contractValue(300000.00)
                 .progressPercentage(100)

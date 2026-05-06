@@ -10,6 +10,8 @@ import com.valorlift.repository.AmcContractRepository;
 import com.valorlift.repository.ClientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -94,8 +96,15 @@ public class AmcContractService {
     }
 
     public Page<AmcContractResponse> getAllAmcContracts(Pageable pageable) {
-        return amcContractRepository.findAll(pageable)
-                .map(this::mapToResponse);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
+            .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+
+        Page<AmcContract> contracts = isAdmin
+            ? amcContractRepository.findAll(pageable)
+            : amcContractRepository.findByClientUserEmail(authentication.getName(), pageable);
+
+        return contracts.map(this::mapToResponse);
     }
 
     public Page<AmcContractResponse> getAmcContractsByStatus(String status, Pageable pageable) {

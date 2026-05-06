@@ -17,6 +17,8 @@ public interface AmcContractRepository extends JpaRepository<AmcContract, Long> 
     Optional<AmcContract> findByContractNumber(String contractNumber);
     
     List<AmcContract> findByClientId(Long clientId);
+
+    Page<AmcContract> findByClientUserEmail(String email, Pageable pageable);
     
     List<AmcContract> findByStatus(AmcContract.AmcStatus status);
     
